@@ -1,0 +1,77 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "CUDA: Build Active File (Release)",
+      "type": "shell",
+      "command": "nvcc",
+      "args": [
+        "-std=c++17",
+        "-O2",
+        "-lineinfo",
+        "${file}",
+        "-o",
+        "${fileDirname}\\${fileBasenameNoExtension}.exe"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "CUDA: Build Active File (Debug)",
+      "type": "shell",
+      "command": "nvcc",
+      "args": [
+        "-std=c++17",
+        "-G",
+        "-g",
+        "-O0",
+        "-lineinfo",
+        "${file}",
+        "-o",
+        "${fileDirname}\\${fileBasenameNoExtension}_debug.exe"
+      ],
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "CUDA: Run Active File",
+      "type": "shell",
+      "command": "${fileDirname}\\${fileBasenameNoExtension}.exe",
+      "dependsOn": "CUDA: Build Active File (Release)",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "CUDA: Profile with Nsight Systems",
+      "type": "shell",
+      "command": "nsys",
+      "args": [
+        "profile",
+        "--force-overwrite=true",
+        "--stats=true",
+        "-o",
+        "${fileDirname}\\${fileBasenameNoExtension}_nsys",
+        "${fileDirname}\\${fileBasenameNoExtension}.exe"
+      ],
+      "dependsOn": "CUDA: Build Active File (Release)",
+      "problemMatcher": []
+    },
+    {
+      "label": "CUDA: Profile with Nsight Compute",
+      "type": "shell",
+      "command": "ncu",
+      "args": [
+        "--set",
+        "full",
+        "--export",
+        "${fileDirname}\\${fileBasenameNoExtension}_ncu",
+        "${fileDirname}\\${fileBasenameNoExtension}.exe"
+      ],
+      "dependsOn": "CUDA: Build Active File (Release)",
+      "problemMatcher": []
+    }
+  ]
+}
